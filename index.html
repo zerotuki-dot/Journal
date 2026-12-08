@@ -77,7 +77,8 @@
   .btn-del:hover { color: #e74c3c; }
 
   /* マンスリー表 */
-  .monthly-table-wrapper { overflow: auto; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 4px; max-height: 540px; }
+   /* マンスリー表 */
+  .monthly-table-wrapper { overflow-x: auto; overflow-y: visible; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 4px; max-height: none; }
   table.monthly-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
   table.monthly-table th, table.monthly-table td { border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 4px 6px; text-align: center; }
   table.monthly-table th { background: var(--accent-light); position: sticky; top: 0; z-index: 2; color: var(--accent-green); }
