@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゆるっとジャーナル - クリエイター向けシンプル手帳</title>
+<style>
+  :root {
+    --bg-color: #f4f5f0;
+    --paper-color: #ffffff;
+    --dot-color: #d5d8ce;
+    --accent-green: #2e5a44; /* 測量野帳イメージの深緑 */
+    --accent-light: #e8efe9;
+    --text-main: #2c302e;
+    --text-sub: #6b726e;
+    --border-color: #dce0d8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+    padding: 16px;
+  }
+
+  /* ヘッダー */
+  header {
+    max-width: 1400px;
+    margin: 0 auto 16px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-green);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .month-nav button {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .month-nav button:hover {
+    background: rgba(255,255,255,0.35);
+  }
+
+  #current-month-display {
+    font-size: 1.1rem;
+    font-weight: bold;
+    min-width: 110px;
+    text-align: center;
+  }
+
+  .header-actions button {
+    background: #fff;
+    color: var(--accent-green);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* メインレイアウト（見開き2カラム） */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ノート用紙（ドット方眼） */
+  .notebook-page {
+    background-color: var(--paper-color);
+    background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    min-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--accent-green);
+    border-bottom: 2px solid var(--accent-green);
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.85);
+    gap: 8px;
+  }
+
+  /* ビュー切り替えタブ */
+  .view-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    background: var(--accent-light);
+    color: var(--accent-green);
+    border: 1px solid var(--border-color);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--accent-green);
+    color: #fff;
+    border-color: var(--accent-green);
+  }
+
+  /* マンスリー目標・タスク */
+  .monthly-goals {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 10px;
+  }
+
+  .goal-input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], select, textarea {
+    font-family: inherit;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent-green);
+  }
+
+  .btn-add {
+    background: var(--accent-green);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover {
+    opacity: 0.9;
+  }
+
+  .task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+
+  .task-item.done span.text {
+    text-decoration: line-through;
+    color: var(--text-sub);
+  }
+
+  .task-item span.text {
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0 4px;
+  }
+
+  .btn-del:hover {
+    color: #d9534f;
+  }
+
+  /* マンスリーログ＆ハビットトラッカー表 */
+  .monthly-table-wrapper {
+    overflow-x: auto;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    max-height: 550px;
+    overflow-y: auto;
+  }
+
+  table.monthly-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  table.monthly-table th, table.monthly-table td {
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    padding: 4px 6px;
+    text-align: center;
+  }
+
+  table.monthly-table th {
+    background: var(--accent-light);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    font-weight: bold;
+    color: var(--accent-green);
+  }
+
+  table.monthly-table tr.selected-day {
+    background-color: #fffbe6;
+  }
+
+  table.monthly-table tr.weekend td.day-cell {
+    color: #c0392b;
+    font-weight: bold;
+  }
+
+  td.day-cell {
+    width: 48px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  td.day-cell:hover {
+    background: var(--accent-light);
+  }
+
+  td.event-cell {
+    text-align: left;
+    min-width: 140px;
+  }
+
+  td.event-cell input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 2px;
+    font-size: 0.82rem;
+  }
+
+  td.event-cell input:focus {
+    background: #fff;
+    outline: 1px solid var(--accent-green);
+  }
+
+  .habit-check {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent-green);
+    cursor: pointer;
+  }
+
+  .mood-select {
+    padding: 1px 2px;
+    font-size: 0.8rem;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  /* カレンダーグリッド表示 */
+  .calendar-wrapper {
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 8px;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-header-cell {
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 4px 0;
+    background: var(--accent-light);
+    color: var(--accent-green);
+    border-radius: 3px;
+  }
+
+  .cal-header-cell.sun { color: #c0392b; }
+  .cal-header-cell.sat { color: #2980b9; }
+
+  .cal-day-cell {
+    min-height: 76px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 4px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.15s;
+  }
+
+  .cal-day-cell:hover {
+    background: var(--accent-light);
+  }
+
+  .cal-day-cell.empty {
+    background: transparent;
+    border: none;
+    cursor: default;
+  }
+
+  .cal-day-cell.selected {
+    background: #fffbe6;
+    border: 2px solid var(--accent-green);
+  }
+
+  .cal-day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+
+  .cal-day-top.sun { color: #c0392b; }
+  .cal-day-top.sat { color: #2980b9; }
+
+  .cal-event-preview {
+    font-size: 0.7rem;
+    color: var(--text-main);
+    background: var(--accent-light);
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cal-indicators {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    font-size: 0.72rem;
+    margin-top: auto;
+  }
+
+  .dot-note {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    display: inline-block;
+  }
+
+  .dot-habit {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e67e22;
+    display: inline-block;
+  }
+
+  /* デイリーログ（右側） */
+  .daily-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-light);
+    padding: 8px 12px;
+    border-radius: 4px;
+  }
+
+  .daily-header h2 {
+    font-size: 1.05rem;
+    color: var(--accent-green);
+  }
+
+  .bullet-input-group {
+    display: flex;
+    gap: 6px;
+    background: rgba(255,255,255,0.9);
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+  }
+
+  .bullet-type {
+    font-weight: bold;
+    color: var(--accent-green);
+  }
+
+  .daily-bullets {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 10px;
+    min-height: 180px;
+  }
+
+  .bullet-symbol {
+    font-weight: bold;
+    width: 20px;
+    text-align: center;
+    color: var(--accent-green);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .free-writing-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .free-writing-area textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 260px;
+    resize: vertical;
+    line-height: 1.8;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid var(--border-color);
+    font-size: 0.95rem;
+  }
+
+  .hint-text {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📓 ゆるっとジャーナル</h1>
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">◀ 前月</button>
+    <span id="current-month-display">2026年 12月</span>
+    <button onclick="changeMonth(1)">翌月 ▶</button>
+  </div>
+  
+  <div class="header-actions">
+    <button onclick="goToday()">今日へ移動</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 左ページ：マンスリーログ -->
+  <section class="notebook-page">
+    <div>
+      <div class="section-title">
+        <span>🎯 今月の目標・創作タスク（Monthly Tasks）</span>
+      </div>
+      <div class="monthly-goals">
+        <div class="goal-input-row">
+          <input type="text" id="monthly-task-input" placeholder="例：新曲1曲作る、動画2本アップ、ネーム完成..." style="flex:1;" onkeypress="if(event.key==='Enter') addMonthlyTask()">
+          <button class="btn-add" onclick="addMonthlyTask()">追加</button>
+        </div>
+        <ul class="task-list" id="monthly-task-list"></ul>
+      </div>
+    </div>
+
+    <div style="flex:1; display:flex; flex-direction:column;">
+      <div class="section-title">
+        <span>📅 マンスリー表示</span>
+        <div class="view-tabs">
+          <button id="tab-list" class="tab-btn active" onclick="switchMonthlyView('list')">📋 リスト＆トラッカー</button>
+          <button id="tab-calendar" class="tab-btn" onclick="switchMonthlyView('calendar')">🗓️ カレンダー</button>
+        </div>
+      </div>
+
+      <!-- 1. リスト＆トラッカー表示 -->
+      <div id="view-list" class="monthly-table-wrapper">
+        <table class="monthly-table">
+          <thead>
+            <tr>
+              <th>日付</th>
+              <th>出来事・予定</th>
+              <th title="創作・作業できたか">創作</th>
+              <th title="良い習慣ができたか">習慣</th>
+              <th>気分</th>
+              <th>睡眠</th>
+            </tr>
+          </thead>
+          <tbody id="monthly-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 2. カレンダー表示 -->
+      <div id="view-calendar" class="calendar-wrapper" style="display:none;">
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <div class="hint-text" style="margin-top:8px;">
+          ※ <span class="dot-note"></span> デイリー記録あり / <span class="dot-habit"></span> 創作・習慣達成 / クリックで右ページへ移動
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右ページ：デイリーログ（心のスケッチブック） -->
+  <section class="notebook-page">
+    <div class="daily-header">
+      <h2 id="selected-date-title">2026年12月8日 (火) のログ</h2>
+      <span style="font-size:0.8rem; color:var(--text-sub);">自動保存中</span>
+    </div>
+
+    <div>
+      <div class="section-title">
+        <span>⚡ バレットリスト（今日のToDo・着想・予定）</span>
+      </div>
+      <div class="bullet-input-group">
+        <select id="bullet-type-select" class="bullet-type">
+          <option value="task">・ タスク</option>
+          <option value="idea">ー アイデア/メモ</option>
+          <option value="event">○ イベント</option>
+        </select>
+        <input type="text" id="daily-bullet-input" placeholder="思いついたこと、今日やることを即メモ..." style="flex:1;" onkeypress="if(event.key==='Enter') addDailyBullet()">
+        <button class="btn-add" onclick="addDailyBullet()">記録</button>
+      </div>
+      <div class="daily-bullets" style="margin-top:8px;">
+        <ul class="task-list" id="daily-bullet-list"></ul>
+      </div>
+      <div class="hint-text">※「・」タスクはクリックで完了（×）に切り替えられます。</div>
+    </div>
+
+    <div class="free-writing-area">
+      <div class="section-title">
+        <span>🎨 心のスケッチブック（自由記述・アイデア出し・内省）</span>
+      </div>
+      <textarea id="daily-free-note" placeholder="気になったニュースの感想、心に残ったフレーズ、アイデアの断片、感謝したこと、夢の内容など、真っ白なキャンバスに自由に書き出そう..." oninput="saveFreeNote()"></textarea>
+    </div>
+  </section>
+</div>
+
+<script>
+  const STORAGE_KEY = 'yurutto_journal_data_v1';
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    monthlyTasks: {}, // "YYYY-MM": [{text, done}]
+    monthlyLogs: {},  // "YYYY-MM-DD": {event, habit1, habit2, mood, sleep}
+    dailyBullets: {}, // "YYYY-MM-DD": [{type, text, done}]
+    dailyNotes: {}    // "YYYY-MM-DD": "text"
+  };
+
+  let currentDate = new Date();
+  let viewYear = currentDate.getFullYear();
+  let viewMonth = currentDate.getMonth(); // 0-11
+  let selectedDateStr = formatDate(currentDate);
+  let currentMonthlyView = 'list'; // 'list' or 'calendar'
+
+  const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function formatDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getMonthKey(y, m) {
+    return `${y}-${String(m + 1).padStart(2, '0')}`;
+  }
+
+  function switchMonthlyView(view) {
+    currentMonthlyView = view;
+    document.getElementById('tab-list').classList.toggle('active', view === 'list');
+    document.getElementById('tab-calendar').classList.toggle('active', view === 'calendar');
+    document.getElementById('view-list').style.display = view === 'list' ? 'block' : 'none';
+    document.getElementById('view-calendar').style.display = view === 'calendar' ? 'block' : 'none';
+    renderMonthlySection();
+  }
+
+  function changeMonth(diff) {
+    viewMonth += diff;
+    if (viewMonth < 0) {
+      viewMonth = 11;
+      viewYear--;
+    } else if (viewMonth > 11) {
+      viewMonth = 0;
+      viewYear++;
+    }
+    renderAll();
+  }
+
+  function goToday() {
+    currentDate = new Date();
+    viewYear = currentDate.getFullYear();
+    viewMonth = currentDate.getMonth();
+    selectedDateStr = formatDate(currentDate);
+    renderAll();
+  }
+
+  function selectDate(dateStr) {
+    selectedDateStr = dateStr;
+    renderMonthlySection();
+    renderDailyLog();
+  }
+
+  // --- マンスリータスク ---
+  function addMonthlyTask() {
+    const input = document.getElementById('monthly-task-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const mKey = getMonthKey(viewYear, viewMonth);
+    if (!data.monthlyTasks[mKey]) data.monthlyTasks[mKey] = [];
+    data.monthlyTasks[mKey].push({ text, done: false });
+    input.value = '';
+    saveData();
+    renderMonthlyTasks();
+  }
+
+  function toggleMonthlyTask(idx) {
+    const mKey = getMonthKey(viewYear, viewMonth);
+    data.monthlyTasks[mKey][idx].done = !data.monthlyTasks[mKey][idx].done;
+    saveData();
+    renderMonthlyTasks();
+  }
+
+  function deleteMonthlyTask(idx) {
+    const mKey = getMonthKey(viewYear, viewMonth);
+    data.monthlyTasks[mKey].splice(idx, 1);
+    saveData();
+    renderMonthlyTasks();
+  }
+
+  function renderMonthlyTasks() {
+    const mKey = getMonthKey(viewYear, viewMonth);
+    const list = document.getElementById('monthly-task-list');
+    list.innerHTML = '';
+    const tasks = data.monthlyTasks[mKey] || [];
+    tasks.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = `task-item ${t.done ? 'done' : ''}`;
+      li.innerHTML = `
+        <span class="bullet-symbol" onclick="toggleMonthlyTask(${i})">${t.done ? '×' : '・'}</span>
+        <span class="text" onclick="toggleMonthlyTask(${i})">${escapeHtml(t.text)}</span>
+        <button class="btn-del" onclick="deleteMonthlyTask(${i})">✕</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  // --- マンスリーセクション描画切り替え ---
+  function renderMonthlySection() {
+    document.getElementById('current-month-display').textContent = `${viewYear}年 ${viewMonth + 1}月`;
+    if (currentMonthlyView === 'list') {
+      renderMonthlyTable();
+    } else {
+      renderMonthlyCalendar();
+    }
+  }
+
+  // --- 1. マンスリーテーブル＆トラッカー ---
+  function updateMonthlyLog(dateStr, field, value) {
+    if (!data.monthlyLogs[dateStr]) {
+      data.monthlyLogs[dateStr] = { event: '', habit1: false, habit2: false, mood: '', sleep: '' };
+    }
+    data.monthlyLogs[dateStr][field] = value;
+    saveData();
+  }
+
+  function renderMonthlyTable() {
+    const tbody = document.getElementById('monthly-tbody');
+    tbody.innerHTML = '';
+
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(viewYear, viewMonth, d);
+      const dateStr = formatDate(dateObj);
+      const dayOfWeek = dateObj.getDay();
+      const log = data.monthlyLogs[dateStr] || { event: '', habit1: false, habit2: false, mood: '', sleep: '' };
+
+      const tr = document.createElement('tr');
+      if (dateStr === selectedDateStr) tr.classList.add('selected-day');
+      if (dayOfWeek === 0 || dayOfWeek === 6) tr.classList.add('weekend');
+
+      tr.innerHTML = `
+        <td class="day-cell" onclick="selectDate('${dateStr}')">${d} (${weekDays[dayOfWeek]})</td>
+        <td class="event-cell">
+          <input type="text" value="${escapeHtml(log.event)}" placeholder="出来事・予定" onchange="updateMonthlyLog('${dateStr}', 'event', this.value)">
+        </td>
+        <td>
+          <input type="checkbox" class="habit-check" ${log.habit1 ? 'checked' : ''} onchange="updateMonthlyLog('${dateStr}', 'habit1', this.checked)">
+        </td>
+        <td>
+          <input type="checkbox" class="habit-check" ${log.habit2 ? 'checked' : ''} onchange="updateMonthlyLog('${dateStr}', 'habit2', this.checked)">
+        </td>
+        <td>
+          <select class="mood-select" onchange="updateMonthlyLog('${dateStr}', 'mood', this.value)">
+            <option value="" ${log.mood === '' ? 'selected' : ''}>-</option>
+            <option value="😊" ${log.mood === '😊' ? 'selected' : ''}>😊</option>
+            <option value="😐" ${log.mood === '😐' ? 'selected' : ''}>😐</option>
+            <option value="😞" ${log.mood === '😞' ? 'selected' : ''}>😞</option>
+          </select>
+        </td>
+        <td>
+          <select class="mood-select" onchange="updateMonthlyLog('${dateStr}', 'sleep', this.value)">
+            <option value="" ${log.sleep === '' ? 'selected' : ''}>-</option>
+            <option value="8h+" ${log.sleep === '8h+' ? 'selected' : ''}>8h+</option>
+            <option value="7h" ${log.sleep === '7h' ? 'selected' : ''}>7h</option>
+            <option value="6h" ${log.sleep === '6h' ? 'selected' : ''}>6h</option>
+            <option value="5h-" ${log.sleep === '5h-' ? 'selected' : ''}>5h-</option>
+          </select>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+    // --- 2. マンスリーカレンダー ---
+  function renderMonthlyCalendar() {
+    const grid = document.getElementById('calendar-grid');
+    grid.innerHTML = '';
+
+    // 曜日ヘッダー
+    weekDays.forEach((dayName, idx) => {
+      const header = document.createElement('div');
+      header.className = 'cal-header-cell' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
+      header.textContent = dayName;
+      grid.appendChild(header);
+    });
+
+    const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    // 月初の空白セル
+    for (let i = 0; i < firstDayOfWeek; i++) {
+      const emptyCell = document.createElement('div');
+      emptyCell.className = 'cal-day-cell empty';
+      grid.appendChild(emptyCell);
+    }
+
+    // 日付セル
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(viewYear, viewMonth, d);
+      const dateStr = formatDate(dateObj);
+      const dayOfWeek = dateObj.getDay();
+
+      const log = data.monthlyLogs[dateStr] || {};
+      const bullets = data.dailyBullets[dateStr] || [];
+      const note = data.dailyNotes[dateStr] || '';
+      const hasDailyData = bullets.length > 0 || note.trim().length > 0;
+      const hasHabit = log.habit1 || log.habit2;
+
+      const cell = document.createElement('div');
+      cell.className = 'cal-day-cell' + (dateStr === selectedDateStr ? ' selected' : '');
+      cell.onclick = () => selectDate(dateStr);
+
+      let dayClass = dayOfWeek === 0 ? 'sun' : dayOfWeek === 6 ? 'sat' : '';
+      let eventHtml = log.event ? `<div class="cal-event-preview" title="${escapeHtml(log.event)}">${escapeHtml(log.event)}</div>` : '';
+
+      let indicators = '';
+      if (log.mood) indicators += `<span>${log.mood}</span>`;
+      if (hasDailyData) indicators += `<span class="dot-note" title="デイリーログあり"></span>`;
+      if (hasHabit) indicators += `<span class="dot-habit" title="習慣達成"></span>`;
+
+      cell.innerHTML = `
+        <div class="cal-day-top ${dayClass}">
+          <span>${d}</span>
+          <div class="cal-indicators">${indicators}</div>
+        </div>
+        ${eventHtml}
+      `;
+      grid.appendChild(cell);
+    }
+  }
+
+  // --- デイリーログ ---
+  function addDailyBullet() {
+    const type = document.getElementById('bullet-type-select').value;
+    const input = document.getElementById('daily-bullet-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (!data.dailyBullets[selectedDateStr]) data.dailyBullets[selectedDateStr] = [];
+    data.dailyBullets[selectedDateStr].push({ type, text, done: false });
+    input.value = '';
+    saveData();
+    renderDailyBullets();
+    if (currentMonthlyView === 'calendar') renderMonthlyCalendar();
+  }
+
+  function toggleDailyBullet(idx) {
+    const item = data.dailyBullets[selectedDateStr][idx];
+    if (item.type === 'task') {
+      item.done = !item.done;
+      saveData();
+      renderDailyBullets();
+    }
+  }
+
+  function deleteDailyBullet(idx) {
+    data.dailyBullets[selectedDateStr].splice(idx, 1);
+    saveData();
+    renderDailyBullets();
+    if (currentMonthlyView === 'calendar') renderMonthlyCalendar();
+  }
+
+  function renderDailyBullets() {
+    const list = document.getElementById('daily-bullet-list');
+    list.innerHTML = '';
+    const bullets = data.dailyBullets[selectedDateStr] || [];
+    bullets.forEach((b, i) => {
+      let symbol = '・';
+      if (b.type === 'task') symbol = b.done ? '×' : '・';
+      else if (b.type === 'idea') symbol = 'ー';
+      else if (b.type === 'event') symbol = '○';
+
+      const li = document.createElement('li');
+      li.className = `task-item ${b.done ? 'done' : ''}`;
+      li.innerHTML = `
+        <span class="bullet-symbol" onclick="toggleDailyBullet(${i})">${symbol}</span>
+        <span class="text" onclick="toggleDailyBullet(${i})">${escapeHtml(b.text)}</span>
+        <button class="btn-del" onclick="deleteDailyBullet(${i})">✕</button>
+      `;
+      list.appendChild(li);
+    });
+  }
+
+  function saveFreeNote() {
+    const val = document.getElementById('daily-free-note').value;
+    data.dailyNotes[selectedDateStr] = val;
+    saveData();
+    if (currentMonthlyView === 'calendar') renderMonthlyCalendar();
+  }
+
+  function renderDailyLog() {
+    const parts = selectedDateStr.split('-');
+    const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    document.getElementById('selected-date-title').textContent =
+      `${parts[0]}年${Number(parts[1])}月${Number(parts[2])}日 (${weekDays[dObj.getDay()]}) のログ`;
+
+    renderDailyBullets();
+    document.getElementById('daily-free-note').value = data.dailyNotes[selectedDateStr] || '';
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function renderAll() {
+    renderMonthlyTasks();
+    renderMonthlySection();
+    renderDailyLog();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
